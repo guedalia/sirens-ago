@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sirens Ago</title>
+  <meta name="description" content="Don't measure time in hours and days. Measure it in sirens.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc; color: #1e293b; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    header {
+      background: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; color: #dc2626; }
+
+    .container {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 40px 20px; max-width: 600px;
+      margin: 0 auto; width: 100%;
+    }
+
+    .tagline {
+      font-size: 0.95rem; color: #64748b; text-align: center; margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .input-section { width: 100%; margin-bottom: 40px; }
+    .input-label { font-size: 0.85rem; color: #64748b; margin-bottom: 8px; text-align: center; }
+
+    .presets {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px;
+    }
+    .preset-btn {
+      padding: 8px 16px; border: 2px solid #e2e8f0; border-radius: 20px;
+      background: #fff; color: #64748b; cursor: pointer; font-size: 0.85rem;
+      transition: all 0.2s; font-weight: 500;
+    }
+    .preset-btn:hover { border-color: #dc2626; color: #1e293b; background: #fef2f2; }
+    .preset-btn.active { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+
+    .custom-input {
+      display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 12px;
+    }
+    .custom-input input {
+      width: 80px; padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 8px;
+      background: #fff; color: #1e293b; font-size: 1rem; text-align: center; outline: none;
+    }
+    .custom-input input:focus { border-color: #dc2626; }
+    .custom-input select {
+      padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 8px;
+      background: #fff; color: #1e293b; font-size: 0.9rem; outline: none; cursor: pointer;
+    }
+    .custom-input select:focus { border-color: #dc2626; }
+    .go-btn {
+      padding: 8px 20px; background: #dc2626; color: #fff; border: none;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .go-btn:hover { background: #b91c1c; }
+
+    .result { text-align: center; width: 100%; }
+    .result.hidden { display: none; }
+
+    .time-text { font-size: 1rem; color: #64748b; margin-bottom: 12px; }
+    .time-text .date-val { color: #1e293b; font-weight: 600; }
+
+    .siren-count {
+      font-size: 5rem; font-weight: 900; color: #dc2626;
+      font-variant-numeric: tabular-nums; line-height: 1;
+    }
+    .siren-label { font-size: 1.3rem; color: #ef4444; font-weight: 600; margin-top: 8px; }
+
+    .conversion {
+      margin-top: 32px; padding: 20px; background: #fff; border-radius: 12px;
+      border: 1px solid #e2e8f0; width: 100%; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .conversion-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem;
+    }
+    .conversion-row:last-child { border-bottom: none; }
+    .conversion-row .label { color: #64748b; }
+    .conversion-row .value { color: #dc2626; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .note { margin-top: 16px; font-size: 0.75rem; color: #475569; text-align: center; }
+
+    .loading { display: none; text-align: center; padding: 40px; }
+    .loading.show { display: block; }
+    .loading .spinner {
+      width: 40px; height: 40px; border: 3px solid #e2e8f0;
+      border-top-color: #dc2626; border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading .text { color: #64748b; font-size: 0.9rem; }
+
+    .sensitivity-note {
+      text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 20px;
+      border-top: 1px solid #e2e8f0; margin-top: auto;
+    }
+
+    @media (max-width: 480px) {
+      .siren-count { font-size: 3.5rem; }
+      .presets { gap: 6px; }
+      .preset-btn { padding: 6px 12px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚨 Sirens Ago</h1>
+  </header>
+
+  <div class="container">
+    <div class="tagline">
+      Don't measure time in hours and days.<br>
+      Measure it in 🚨 sirens.
+    </div>
+
+    <div class="input-section">
+      <div class="input-label">How long ago?</div>
+      <div class="presets">
+        <button class="preset-btn" onclick="preset(1, 'hours')">1 hour</button>
+        <button class="preset-btn" onclick="preset(6, 'hours')">6 hours</button>
+        <button class="preset-btn" onclick="preset(1, 'days')">Yesterday</button>
+        <button class="preset-btn" onclick="preset(3, 'days')">3 days</button>
+        <button class="preset-btn" onclick="preset(7, 'days')">A week</button>
+        <button class="preset-btn" onclick="preset(14, 'days')">2 weeks</button>
+      </div>
+      <div class="custom-input">
+        <input type="number" id="custom-val" min="1" value="1" />
+        <select id="custom-unit">
+          <option value="hours">hours</option>
+          <option value="days" selected>days</option>
+        </select>
+        <button class="go-btn" onclick="customGo()">Go</button>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="text">Counting sirens...</div>
+    </div>
+
+    <div class="result hidden" id="result">
+      <div class="time-text">
+        <span class="date-val" id="time-desc"></span> wasn't just <span class="date-val" id="time-human"></span> ago...
+      </div>
+      <div class="siren-count" id="siren-count">0</div>
+      <div class="siren-label">🚨 sirens ago</div>
+
+      <div class="conversion">
+        <div class="conversion-row">
+          <span class="label">Time period</span>
+          <span class="value" id="conv-time"></span>
+        </div>
+        <div class="conversion-row">
+          <span class="label">Total sirens</span>
+          <span class="value" id="conv-total"></span>
+        </div>
+        <div class="conversion-row">
+          <span class="label">Sirens per hour</span>
+          <span class="value" id="conv-per-hour"></span>
+        </div>
+        <div class="conversion-row">
+          <span class="label">Avg time between sirens</span>
+          <span class="value" id="conv-interval"></span>
+        </div>
+      </div>
+
+      <div class="note" id="result-note"></div>
+    </div>
+  </div>
+
+  <div class="sensitivity-note">
+    Each siren represents a moment of real danger for real people. Stay safe.
+  </div>
+
+  <script>
+    function preset(val, unit) {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      event.target.classList.add("active");
+      document.getElementById("custom-val").value = val;
+      document.getElementById("custom-unit").value = unit;
+      fetchCount(val, unit);
+    }
+
+    function customGo() {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      const val = parseInt(document.getElementById("custom-val").value) || 1;
+      const unit = document.getElementById("custom-unit").value;
+      fetchCount(val, unit);
+    }
+
+    async function fetchCount(val, unit) {
+      const loading = document.getElementById("loading");
+      const result = document.getElementById("result");
+      loading.classList.add("show");
+      result.classList.add("hidden");
+
+      const now = Date.now();
+      const sinceMs = unit === "hours"
+        ? now - val * 60 * 60 * 1000
+        : now - val * 24 * 60 * 60 * 1000;
+
+      const sinceDate = new Date(sinceMs);
+      const sinceSec = Math.floor(sinceMs / 1000);
+
+      try {
+        const res = await fetch(`/.netlify/functions/tzofar?since=${sinceSec}`);
+        const data = await res.json();
+
+        loading.classList.remove("show");
+        result.classList.remove("hidden");
+
+        animateCount(data.count);
+
+        const humanTime = val === 1 && unit === "days" ? "yesterday"
+          : val === 7 && unit === "days" ? "a week"
+          : `${val} ${unit}`;
+        document.getElementById("time-desc").textContent =
+          sinceDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        document.getElementById("time-human").textContent = humanTime;
+
+        const hours = unit === "hours" ? val : val * 24;
+        document.getElementById("conv-time").textContent = humanTime;
+        document.getElementById("conv-total").textContent = data.count.toLocaleString();
+
+        const perHour = data.count / hours;
+        document.getElementById("conv-per-hour").textContent = perHour < 1
+          ? perHour.toFixed(2) : perHour.toFixed(1);
+
+        if (data.count > 0) {
+          const minutesBetween = (hours * 60) / data.count;
+          document.getElementById("conv-interval").textContent =
+            minutesBetween < 60
+              ? `${minutesBetween.toFixed(1)} min`
+              : `${(minutesBetween / 60).toFixed(1)} hrs`;
+        } else {
+          document.getElementById("conv-interval").textContent = "N/A";
+        }
+
+        document.getElementById("result-note").textContent =
+          "Data from Tzofar API (~2 days of history). Older queries may show partial counts.";
+      } catch (err) {
+        loading.classList.remove("show");
+        console.error("Failed:", err);
+      }
+    }
+
+    function animateCount(target) {
+      const el = document.getElementById("siren-count");
+      if (!target || target === 0) { el.textContent = "0"; return; }
+      const duration = 1200;
+      const startTime = Date.now();
+      el.textContent = "0";
+      const interval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(target * eased).toLocaleString();
+        if (progress >= 1) { el.textContent = target.toLocaleString(); clearInterval(interval); }
+      }, 16);
+    }
+
+    document.getElementById("custom-val").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") customGo();
+    });
+  </script>
+</body>
+</html>
